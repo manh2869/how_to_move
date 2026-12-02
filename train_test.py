@@ -66,8 +66,8 @@ class myenv(gym.Env):
             self.step(self.policy())
 
 
-# def policy():
-#     return random.randint(0, 4)
+def policy():
+    return random.randint(0, 4)
 
 
 env = myenv()
