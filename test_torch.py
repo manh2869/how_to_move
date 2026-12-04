@@ -11,17 +11,11 @@ b2 = torch.tensor([0.1, 0.2], requires_grad=True)
 
 x = torch.tensor([2.0, 3.0], requires_grad=True)
 
-z1 = w1 @ x + b1
-
-a1 = torch.relu(z1)
-
-z2 = w2 @ a1 + b2
-
-
 target = torch.tensor([1, 2])
 optimizer = torch.optim.SGD([w1, w2, b1, b2], lr=0.01)
 
 for _ in range(100):
+    
     z1 = w1 @ x + b1
     a1 = torch.relu(z1)
     z2 = w2 @ a1 + b2
