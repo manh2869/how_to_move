@@ -1,4 +1,5 @@
 import torch
+import model
 
 # device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -85,30 +86,16 @@ import torch
 # print(net[2].bias)
 
 
-class mynet(torch.nn.Module):
-    def __init__(self):
-        super().__init__()
-
-        self.layer1 = torch.nn.Linear(2, 4)
-
-        self.relu = torch.nn.ReLU()
-
-        self.layer2 = torch.nn.Linear(4, 2)
-
-    def forward(self, x):
-        x = self.layer1(x)
-        x = self.relu(x)
-        x = self.layer2(x)
-        return x
+net = model.mynet()
+net.train()
 
 
-net = mynet()
 
-torch.save(net, "layer.pth")
+# torch.save(net, "layer.pth")                                  save model net
+# torch.save(net.state_dict(), "weight_bias.pth")               save  weight, bias
 
-params = torch.load("layer.pth", weights_only=False)
-
-print(params)
+# params = torch.load("layer.pth", weights_only=False)
+# print(params)
 
 # for param in net.parameters():
 #     print(param)
