@@ -90,11 +90,11 @@ x = torch.tensor([2.0, 3.0])
 net = model.mynet()
 net.train()
 
+drop = torch.nn.Dropout(0.5)
 
 for _ in range(10):
     print(net.forward(x))
 
-drop = torch.nn.Dropout(0.5)
 
 # torch.save(net, "layer.pth")                                  save model net
 # torch.save(net.state_dict(), "weight_bias.pth")               save  weight, bias
