@@ -1,5 +1,5 @@
 import torch
-import model
+import AI.model as model
 
 # device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -85,10 +85,14 @@ import model
 # print(net[2].weight)
 # print(net[2].bias)
 
+x = torch.tensor([2.0, 3.0])
 
 net = model.mynet()
-net.train()
+# net.train()
 
+# drop=torch.nn.Dropout(0.5)
+
+print(net.forward(x))
 
 
 # torch.save(net, "layer.pth")                                  save model net
