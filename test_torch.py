@@ -69,18 +69,53 @@ import torch
 
 # 4. nn.Sigmoid   1/1+e^-x    convert any number into (0,1)
 
-layer1 = torch.nn.Linear(2, 4)
-layer2 = torch.nn.Linear(4, 2)
-layer3 = torch.nn.Linear(2, 4)
+# layer1 = torch.nn.Linear(2, 4)
+# layer2 = torch.nn.Linear(4, 2)
+# layer3 = torch.nn.Linear(2, 4)
 
-r = torch.nn.ReLU()
+# r = torch.nn.ReLU()
 
-x = torch.tensor([2.0, 3.0])
+# x = torch.tensor([2.0, 3.0])
 
-net = torch.nn.Sequential(layer1, r, layer2, layer3)
+# net = torch.nn.Sequential(layer1, r, layer2, layer3)
 
-print(net[0].weight)
+# print(net[0].weight)
+# print(net[0].bias)
+# print(net[2].weight)
+# print(net[2].bias)
 
-print(net[0].bias)
-print(net[2].weight)
-print(net[2].bias)
+
+class mynet(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+
+        self.layer1 = torch.nn.Linear(2, 4)
+
+        self.relu = torch.nn.ReLU()
+
+        self.layer2 = torch.nn.Linear(4, 2)
+
+    def forward(self, x):
+        x = self.layer1(x)
+        x = self.relu(x)
+        x = self.layer2(x)
+        return x
+
+
+net = mynet()
+
+torch.save(net, "layer.pth")
+
+params = torch.load("layer.pth", weights_only=False)
+
+print(params)
+
+# for param in net.parameters():
+#     print(param)
+
+# for name, param in net.named_parameters():
+#     print(name, param.shape)
+# layer1.weight torch.Size([4, 2])
+# layer1.bias torch.Size([4])
+# layer2.weight torch.Size([2, 4])
+# layer2.bias torch.Size([2])
