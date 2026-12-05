@@ -1,5 +1,7 @@
 import torch
 
+torch.manual_seed(42)
+
 
 class mynet(torch.nn.Module):
     def __init__(self):
