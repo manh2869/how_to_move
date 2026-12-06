@@ -13,11 +13,11 @@ class mynet(torch.nn.Module):
 
         self.layer2 = torch.nn.Linear(4, 2)
         
-        self.dropout = torch.nn.Dropout(p=0.5)
+        # self.dropout = torch.nn.Dropout(p=0.5)
 
     def forward(self, x):
         x = self.layer1(x)
         x = self.relu(x)
-        x = self.dropout(x)
+        # x = self.dropout(x)
         x = self.layer2(x)
         return x

@@ -85,13 +85,25 @@ import model
 # print(net[2].weight)
 # print(net[2].bias)
 
-x = torch.tensor([2.0, 3.0])
+# x = torch.tensor([2.0, 3.0])
 
-net = model.mynet()
-net.train()
+# net = model.mynet()
+# net.train()
 
-for _ in range(10):
-    print(net.forward(x))
+# for _ in range(10):
+#     print(net.forward(x))
+
+# dropout = torch.nn.Dropout(p=0.5)
+
+# x = torch.ones(10)
+
+# dropout.train()
+# print("Train:", dropout(x))
+# Train: tensor([2., 0., 0., 0., 0., 0., 0., 2., 2., 0.])
+
+# dropout.eval()
+# print("Eval:", dropout(x))
+# Eval: tensor([1., 1., 1., 1., 1., 1., 1., 1., 1., 1.])
 
 
 # torch.save(net, "layer.pth")                                  save model net
