@@ -1,6 +1,6 @@
 import torch
 
-torch.manual_seed(42)
+# torch.manual_seed(42)
 
 
 class mynet(torch.nn.Module):

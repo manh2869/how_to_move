@@ -90,8 +90,6 @@ x = torch.tensor([2.0, 3.0])
 net = model.mynet()
 net.train()
 
-drop = torch.nn.Dropout(0.5)
-
 for _ in range(10):
     print(net.forward(x))
 
