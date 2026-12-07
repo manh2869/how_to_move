@@ -50,9 +50,6 @@ def onehot_batch(states):
     return torch.nn.functional.one_hot(s[:, 0] * GRID + s[:, 1], GRID * GRID).float()
 
 
-online = mynet()
-
-
 def step(state, a):
     i = min(GRID - 1, max(0, state[0] + ACTION[a][0]))
     j = min(GRID - 1, max(0, state[1] + ACTION[a][1]))
@@ -88,8 +85,21 @@ def train_step(online, target, mb):
 
     q_values = online(states)
     q_values = q_values.gather(1, actions.unsqueeze(1)).squeeze(1)
-    return q_values
 
+    with torch.no_grad():
+        next_q = target(next_states).max(dim=1)[0]
+        targets = rewards + 0.99 * next_q * (1 - dones)
+    loss = torch.nn.functional.mse_loss(q_values, targets)
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+
+    return loss.item()
+
+
+online = mynet()
+optimizer = torch.optim.Adam(online.parameters(), lr=0.01)
+ 
 
 def replay_buffer(net):
     memory = []
@@ -113,4 +123,4 @@ def replay_buffer(net):
     return mb
 
 
-print(train_step(online, 0, replay_buffer(online)))
+print(train_step(online, clone(online), replay_buffer(online)))

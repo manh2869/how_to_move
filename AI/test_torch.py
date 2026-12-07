@@ -151,4 +151,14 @@ index = torch.tensor([[0], [1], [2]])
 #                                                                   [40],
 #                                                                   [70]])
 
-print(y)
+# print(y)
+
+
+import torch
+
+x = torch.tensor([[1, 8, 3, 5], [9, 2, 4, 6], [3, 7, 5, 2]])
+
+# result = x.max(dim=1)   values=tensor([8, 9, 7]),
+#                         indices=tensor([1, 0, 1]))
+
+# print(result)
