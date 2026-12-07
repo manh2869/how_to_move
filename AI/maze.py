@@ -50,9 +50,7 @@ def onehot_batch(states):
     return torch.nn.functional.one_hot(s[:, 0] * GRID + s[:, 1], GRID * GRID).float()
 
 
-# s = onehot_batch([[0, 0], [0, 1], [1, 1]])
-# online = mynet()
-# print(online.forward(s))
+online = mynet()
 
 
 def step(state, a):
@@ -79,15 +77,20 @@ def clone(net):
 
 
 def train_step(online, target, mb):
-    states, a, r, next_states, done = zip(*mb)
+    states, actions, rewards, next_states, dones = zip(*mb)
+
     states = onehot_batch(states)
     next_states = onehot_batch(next_states)
 
-    actions = torch.tensor(a, dtype=torch.long)
-    rewards = torch.tensor(r, dtype=torch.float32)
-    dones = torch.tensor(done, dtype=torch.float32)
+    actions = torch.tensor(actions, dtype=torch.long)
+    rewards = torch.tensor(rewards, dtype=torch.float32)
+    dones = torch.tensor(dones, dtype=torch.float32)
+
     q_values = online(states)
-    
+    q_values = q_values.gather(1, actions.unsqueeze(1)).squeeze(1)
+    return q_values
+
+
 def replay_buffer(net):
     memory = []
     target = clone(net)
@@ -110,8 +113,4 @@ def replay_buffer(net):
     return mb
 
 
-# net = mynet()
-
-# x = torch.tensor([0, 0, 1, 0], dtype=torch.float32)
-
-# print(net.forward(x))
+print(train_step(online, 0, replay_buffer(online)))

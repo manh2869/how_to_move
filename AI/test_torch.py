@@ -123,6 +123,32 @@ import model
 # layer2.bias torch.Size([2])
 
 
-x = torch.tensor([[[1, 2, 3]]])
+# x = torch.tensor([[[1], [2], [3]], [[1], [2], [3]]])
 
-print(x.shape)
+
+# y = torch.tensor([[[1], [2], [3]]])
+
+
+# z = torch.tensor([[1], [2], [3]])
+
+# x = torch.tensor([[[1, 2, 3]]])
+
+# print(x.shape)   shape 1,1,3
+# x = x.squeeze()  delete all dim =1
+# print(x.shape)
+
+# print(x.shape)
+# x = x.unsqueeze(3)   add 1dim in index 3  (start at 0)
+# print(x.shape)
+
+import torch
+
+x = torch.tensor([[10, 20, 30], [40, 50, 60], [70, 80, 90]])
+
+index = torch.tensor([[0], [1], [2]])
+
+# y = x.gather(0, index)   (1 : collum 0 : row , position ) tensor([[10],
+#                                                                   [40],
+#                                                                   [70]])
+
+print(y)
