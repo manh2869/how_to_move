@@ -121,3 +121,8 @@ import model
 # layer1.bias torch.Size([4])
 # layer2.weight torch.Size([2, 4])
 # layer2.bias torch.Size([2])
+
+
+x = torch.tensor([[[1, 2, 3]]])
+
+print(x.shape)

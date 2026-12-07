@@ -1,7 +1,10 @@
 import torch
 import random
+import copy
 
 torch.manual_seed(42)
+rng = random.Random(1)
+
 
 GRID = 5
 ACTION = [
@@ -47,6 +50,11 @@ def onehot_batch(states):
     return torch.nn.functional.one_hot(s[:, 0] * GRID + s[:, 1], GRID * GRID).float()
 
 
+# s = onehot_batch([[0, 0], [0, 1], [1, 1]])
+# online = mynet()
+# print(online.forward(s))
+
+
 def step(state, a):
     i = min(GRID - 1, max(0, state[0] + ACTION[a][0]))
     j = min(GRID - 1, max(0, state[1] + ACTION[a][1]))
@@ -64,17 +72,42 @@ def policy(state, net, epsilon):
         return net(onehot(state)).argmax().item()
 
 
-def episode(net):
-    state = START
-    traj = []
-    for _ in range(50):
-        a = policy(state, net, 1)
-        [i, j], r, end = step(state, a)
-        traj.append([state, a, r, [i, j], end])
-        if end:
-            break
-        state = [i, j]
-    return traj
+def clone(net):
+    target = copy.deepcopy(net)
+    target.eval()
+    return target
+
+
+def train_step(online, target, mb):
+    states, a, r, next_states, done = zip(*mb)
+    states = onehot_batch(states)
+    next_states = onehot_batch(next_states)
+
+    actions = torch.tensor(a, dtype=torch.long)
+    rewards = torch.tensor(r, dtype=torch.float32)
+    dones = torch.tensor(done, dtype=torch.float32)
+    q_values = online(states)
+    
+def replay_buffer(net):
+    memory = []
+    target = clone(net)
+    batch_size = 32
+    for i in range(100):
+        epsilon = max(0.05, 1 - i / 200)
+        state = START
+        for _ in range(50):
+            a = policy(state, net, epsilon)
+            [i, j], r, end = step(state, a)
+            memory.append([state, a, r, [i, j], end])
+            if len(memory) > 500:
+                memory.pop(0)
+            if len(memory) > batch_size:
+                mb = rng.sample(memory, batch_size)
+                # train_step
+            if end:
+                break
+            state = [i, j]
+    return mb
 
 
 # net = mynet()
