@@ -99,14 +99,14 @@ def train_step(online, target, mb):
 
 online = mynet()
 optimizer = torch.optim.Adam(online.parameters(), lr=0.01)
- 
+
 
 def replay_buffer(net):
     memory = []
     target = clone(net)
     batch_size = 32
-    for i in range(100):
-        epsilon = max(0.05, 1 - i / 200)
+    for s in range(100):
+        epsilon = max(0.05, 1 - s / 200)
         state = START
         for _ in range(50):
             a = policy(state, net, epsilon)
@@ -116,11 +116,12 @@ def replay_buffer(net):
                 memory.pop(0)
             if len(memory) > batch_size:
                 mb = rng.sample(memory, batch_size)
-                # train_step
+                train_step(online, target, mb)
             if end:
                 break
             state = [i, j]
     return mb
 
 
-print(train_step(online, clone(online), replay_buffer(online)))
+for _ in range(100):
+    print(train_step(online, clone(online), replay_buffer(online)))
