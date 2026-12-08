@@ -2,8 +2,10 @@ import torch
 import random
 import copy
 
-torch.manual_seed()
+torch.manual_seed(1)
 rng = random.Random()
+
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 GRID = 5
@@ -40,13 +42,13 @@ class mynet(torch.nn.Module):
 
 
 def onehot(state):
-    grid = torch.zeros([GRID * GRID])
+    grid = torch.zeros([GRID * GRID], device=device)
     grid[state[0] * GRID + state[1]] = 1
     return grid
 
 
 def onehot_batch(states):
-    s = torch.tensor(states)
+    s = torch.tensor(states, device=device)
     return torch.nn.functional.one_hot(s[:, 0] * GRID + s[:, 1], GRID * GRID).float()
 
 
@@ -79,9 +81,9 @@ def train_step(online, target, optimizer, mb):
     states = onehot_batch(states)
     next_states = onehot_batch(next_states)
 
-    actions = torch.tensor(actions, dtype=torch.long)
-    rewards = torch.tensor(rewards, dtype=torch.float32)
-    dones = torch.tensor(dones, dtype=torch.float32)
+    actions = torch.tensor(actions, dtype=torch.long, device=device)
+    rewards = torch.tensor(rewards, dtype=torch.float32, device=device)
+    dones = torch.tensor(dones, dtype=torch.float32, device=device)
 
     q_values = online(states)
     q_values = q_values.gather(1, actions.unsqueeze(1)).squeeze(1)
@@ -97,7 +99,7 @@ def train_step(online, target, optimizer, mb):
     return loss.item()
 
 
-online = mynet()
+online = mynet().to(device)
 optimizer = torch.optim.Adam(online.parameters(), lr=0.01)
 
 
@@ -116,12 +118,13 @@ def replay_buffer(net, optimizer):
                 memory.pop(0)
             if len(memory) > batch_size:
                 mb = rng.sample(memory, batch_size)
-                train_step(online, target, optimizer, mb)
+                loss = train_step(online, target, optimizer, mb)
             if end:
                 break
             state = [i, j]
         if s % 10 == 0:
             target.load_state_dict(net.state_dict())
+        print(loss)
 
 
 replay_buffer(online, optimizer)
