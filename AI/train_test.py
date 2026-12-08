@@ -44,7 +44,6 @@ class MyEnv(gym.Env):
         return state, reward, terminated, truncated, {}
 
     def policy(self, q_values):
-        # Epsilon-greedy: ~20% chọn ngẫu nhiên, ~80% chọn theo Q-table
         if random.random() < 0.2:
             return int(self.action_space.sample())
         return int(np.argmax(q_values))

@@ -2,8 +2,8 @@ import torch
 import random
 import copy
 
-torch.manual_seed(42)
-rng = random.Random(1)
+torch.manual_seed()
+rng = random.Random()
 
 
 GRID = 5
@@ -73,7 +73,7 @@ def clone(net):
     return target
 
 
-def train_step(online, target, mb):
+def train_step(online, target, optimizer, mb):
     states, actions, rewards, next_states, dones = zip(*mb)
 
     states = onehot_batch(states)
@@ -101,27 +101,37 @@ online = mynet()
 optimizer = torch.optim.Adam(online.parameters(), lr=0.01)
 
 
-def replay_buffer(net):
+def replay_buffer(net, optimizer):
     memory = []
     target = clone(net)
     batch_size = 32
-    for s in range(100):
+    for s in range(1000):
         epsilon = max(0.05, 1 - s / 200)
         state = START
-        for _ in range(50):
+        for _ in range(100):
             a = policy(state, net, epsilon)
             [i, j], r, end = step(state, a)
             memory.append([state, a, r, [i, j], end])
-            if len(memory) > 500:
+            if len(memory) > 1000:
                 memory.pop(0)
             if len(memory) > batch_size:
                 mb = rng.sample(memory, batch_size)
-                train_step(online, target, mb)
+                train_step(online, target, optimizer, mb)
             if end:
                 break
             state = [i, j]
-    return mb
+        if s % 10 == 0:
+            target.load_state_dict(net.state_dict())
 
 
-for _ in range(100):
-    print(train_step(online, clone(online), replay_buffer(online)))
+replay_buffer(online, optimizer)
+
+torch.save(online, "/home/w/code/AI_move/AI/model.pth")
+
+params = torch.load("/home/w/code/AI_move/AI/model.pth", weights_only=False)
+
+a = ["down", "right", "up", "left"]
+for i in range(GRID):
+    for j in range(GRID):
+        print(a[params.forward(onehot([i, j])).argmax().item()], end=" ")
+    print()
