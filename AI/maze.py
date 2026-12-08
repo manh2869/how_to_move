@@ -3,7 +3,7 @@ import random
 import copy
 
 torch.manual_seed(1)
-rng = random.Random()
+rng = random.Random(1)
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -63,7 +63,7 @@ def step(state, a):
 
 
 def policy(state, net, epsilon):
-    if random.random() < epsilon:
+    if rng.random() < epsilon:
         return random.randint(0, 3)
     with torch.no_grad():
         return net(onehot(state)).argmax().item()
@@ -100,7 +100,7 @@ def train_step(online, target, optimizer, mb):
 
 
 online = mynet().to(device)
-optimizer = torch.optim.Adam(online.parameters(), lr=0.01)
+optimizer = torch.optim.Adam(online.parameters(), lr=0.001)
 
 
 def replay_buffer(net, optimizer):
@@ -118,7 +118,7 @@ def replay_buffer(net, optimizer):
                 memory.pop(0)
             if len(memory) > batch_size:
                 mb = rng.sample(memory, batch_size)
-                loss = train_step(online, target, optimizer, mb)
+                loss = train_step(net, target, optimizer, mb)
             if end:
                 break
             state = [i, j]
@@ -138,3 +138,4 @@ for i in range(GRID):
     for j in range(GRID):
         print(a[params.forward(onehot([i, j])).argmax().item()], end=" ")
     print()
+# print(torch.cuda.is_available())
