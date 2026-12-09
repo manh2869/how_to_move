@@ -8,7 +8,7 @@ rng = random.Random(1)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-GRID = 5
+GRID = 10
 ACTION = [
     [1, 0],
     [0, 1],
@@ -129,13 +129,13 @@ def replay_buffer(net, optimizer):
 
 replay_buffer(online, optimizer)
 
-torch.save(online, "/home/w/code/AI_move/AI/model.pth")
+torch.save(online.state_dict(), "/home/w/code/AI_move/AI/model.pth")
 
-params = torch.load("/home/w/code/AI_move/AI/model.pth", weights_only=False)
+# params = torch.load("/home/w/code/AI_move/AI/model.pth", weights_only=False)
 
-a = ["down", "right", "up", "left"]
-for i in range(GRID):
-    for j in range(GRID):
-        print(a[params.forward(onehot([i, j])).argmax().item()], end=" ")
-    print()
+# a = ["down", "right", "up", "left"]
+# for i in range(GRID):
+#     for j in range(GRID):
+#         print(a[params.forward(onehot([i, j])).argmax().item()], end=" ")
+#     print()
 # print(torch.cuda.is_available())
