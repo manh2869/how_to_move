@@ -1,15 +1,22 @@
 import pygame
-import model
+import neuron
 import torch
 
-move = [[1, 0], [0, 1], [-1, 0], [0, -1]]
 pygame.init()
 
-net = model.m1()
+
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+params = torch.load(
+    "/home/w/code/AI_move/AI/model.pth", map_location=device, weights_only=True
+)
+model = neuron.mynet().to(device)
+model.load_state_dict(params)
 
 
 CELL = 50
-GRID = 10
+GRID = neuron.GRID
+WALL = neuron.WALL
+ACTION = neuron.ACTION
 
 WIDTH = CELL * GRID
 HEIGHT = CELL * GRID
@@ -17,20 +24,21 @@ HEIGHT = CELL * GRID
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 clock = pygame.time.Clock()
 running = True
-# running = False
 
-m = torch.argmax(net.forward(model.onehot(GRID, [0, 0]))).item()
+m = torch.argmax(model.forward(neuron.onehot([0, 0]))).item()
 
 
 def step(state, a):
-    i = min(GRID - 1, max(0, state[0] + move[a][0]))
-    j = min(GRID - 1, max(0, state[1] + move[a][1]))
+    i = min(GRID - 1, max(0, state[0] + ACTION[a][0]))
+    j = min(GRID - 1, max(0, state[1] + ACTION[a][1]))
     return i, j
 
 
 GOAL = [GRID - 1, GRID - 1]
 state = [0, 0]
-net.eval()
+model.eval()
+
+# print(net)
 
 while running:
     for event in pygame.event.get():
@@ -51,12 +59,12 @@ while running:
     pygame.display.flip()
 
     if state == GOAL:
-        state = [0, 0]  # hoặc break nếu muốn dừng hẳn
-    else:
-        with torch.no_grad():
-            m = net(model.onehot(GRID, state)).argmax().item()
-        state = list(step(state, m))  
-        print(state, m)
+        state = [0, 0]
+
+    m = model.forward(neuron.onehot(state)).argmax().item()
+    state = list(step(state, m))
+    print(state, m)
 
     clock.tick(60)
+
 pygame.quit()

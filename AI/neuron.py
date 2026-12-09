@@ -15,8 +15,10 @@ ACTION = [
     [-1, 0],
     [0, -1],
 ]
+
 START = [0, 0]
-GOAL = [GRID - 1, GRID - 1]
+GOAL = [9, 9]
+WALL = [[5, 3], [5, 4], [5, 5], [5, 6], [5, 7]]
 
 
 class mynet(torch.nn.Module):
@@ -58,6 +60,14 @@ def step(state, a):
 
     if [i, j] == GOAL:
         return [i, j], 10, True
+    if (
+        [i, j] == WALL[0]
+        or [i, j] == WALL[1]
+        or [i, j] == WALL[2]
+        or [i, j] == WALL[3]
+        or [i, j] == WALL[4]
+    ):
+        return [i, j], -10, True
 
     return [i, j], -1, False
 
@@ -99,10 +109,6 @@ def train_step(online, target, optimizer, mb):
     return loss.item()
 
 
-online = mynet().to(device)
-optimizer = torch.optim.Adam(online.parameters(), lr=0.001)
-
-
 def replay_buffer(net, optimizer):
     memory = []
     target = clone(net)
@@ -127,9 +133,12 @@ def replay_buffer(net, optimizer):
         print(loss)
 
 
-# replay_buffer(online, optimizer)
+if __name__ == "__main__":
+    online = mynet().to(device)
+    optimizer = torch.optim.Adam(online.parameters(), lr=0.001)
+    replay_buffer(online, optimizer)
+    torch.save(online.state_dict(), "/home/w/code/AI_move/AI/model.pth")
 
-# torch.save(online.state_dict(), "/home/w/code/AI_move/AI/model.pth")
 
 # params = torch.load("/home/w/code/AI_move/AI/model.pth", weights_only=False)
 
