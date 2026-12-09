@@ -24,22 +24,30 @@ WALL = [[5, 3], [5, 4], [5, 5], [5, 6], [5, 7]]
 class mynet(torch.nn.Module):
     def __init__(self):
         super().__init__()
-        self.layer1 = torch.nn.Linear(GRID * GRID, 32)
+        self.layer1b = torch.nn.Linear(GRID * GRID, 32)
+        self.layer1a = torch.nn.Linear(GRID * GRID, 32)
 
         self.relu1 = torch.nn.ReLU()
 
-        self.layer2 = torch.nn.Linear(32, 32)
+        self.layer2 = torch.nn.Linear(64, 64)
 
         self.relu2 = torch.nn.ReLU()
 
-        self.layer3 = torch.nn.Linear(32, 4)
+        self.layer3 = torch.nn.Linear(64, 64)
+
+        self.relu3 = torch.nn.ReLU()
+
+        self.layer4 = torch.nn.Linear(64, 4)
 
     def forward(self, x):
-        x = self.layer1(x)
+
+        x = torch.cat(self.layer1b, self.layer1a)
         x = self.relu1(x)
         x = self.layer2(x)
         x = self.relu2(x)
         x = self.layer3(x)
+        x = self.relu3(x)
+        x = self.layer4(x)
         return x
 
 
@@ -54,27 +62,27 @@ def onehot_batch(states):
     return torch.nn.functional.one_hot(s[:, 0] * GRID + s[:, 1], GRID * GRID).float()
 
 
-def step(state, a):
+def step(state, a, goal):
     i = min(GRID - 1, max(0, state[0] + ACTION[a][0]))
     j = min(GRID - 1, max(0, state[1] + ACTION[a][1]))
 
-    if [i, j] == GOAL:
+    if [i, j] == goal:
         return [i, j], 10, True
-    if (
-        [i, j] == WALL[0]
-        or [i, j] == WALL[1]
-        or [i, j] == WALL[2]
-        or [i, j] == WALL[3]
-        or [i, j] == WALL[4]
-    ):
-        return [i, j], -10, True
+    # if (
+    #     [i, j] == WALL[0]
+    #     or [i, j] == WALL[1]
+    #     or [i, j] == WALL[2]
+    #     or [i, j] == WALL[3]
+    #     or [i, j] == WALL[4]
+    # ):
+    #     return [i, j], -10, True
 
     return [i, j], -1, False
 
 
 def policy(state, net, epsilon):
     if rng.random() < epsilon:
-        return random.randint(0, 3)
+        return rng.randint(0, 3)
     with torch.no_grad():
         return net(onehot(state)).argmax().item()
 
@@ -114,11 +122,12 @@ def replay_buffer(net, optimizer):
     target = clone(net)
     batch_size = 32
     for s in range(1000):
+        goal = [rng.randint(0, 9), rng.randint(0, 9)]
         epsilon = max(0.05, 1 - s / 200)
         state = START
         for _ in range(100):
             a = policy(state, net, epsilon)
-            [i, j], r, end = step(state, a)
+            [i, j], r, end = step(state, a, goal)
             memory.append([state, a, r, [i, j], end])
             if len(memory) > 1000:
                 memory.pop(0)

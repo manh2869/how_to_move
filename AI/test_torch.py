@@ -1,4 +1,5 @@
 import torch
+
 # import model
 
 # device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -141,11 +142,11 @@ import torch
 # x = x.unsqueeze(3)   add 1dim in index 3  (start at 0)
 # print(x.shape)
 
-import torch
+# import torch
 
-x = torch.tensor([[10, 20, 30], [40, 50, 60], [70, 80, 90]])
+# x = torch.tensor([[10, 20, 30], [40, 50, 60], [70, 80, 90]])
 
-index = torch.tensor([[0], [1], [2]])
+# index = torch.tensor([[0], [1], [2]])
 
 # y = x.gather(0, index)   (1 : collum 0 : row , position ) tensor([[10],
 #                                                                   [40],
@@ -154,11 +155,32 @@ index = torch.tensor([[0], [1], [2]])
 # print(y)
 
 
-import torch
+# import torch
 
-x = torch.tensor([[1, 8, 3, 5], [9, 2, 4, 6], [3, 7, 5, 2]])
+# x = torch.tensor([[1, 8, 3, 5], [9, 2, 4, 6], [3, 7, 5, 2]])
 
 # result = x.max(dim=1)   values=tensor([8, 9, 7]),
 #                         indices=tensor([1, 0, 1]))
 
 # print(result)
+
+
+# GRID = 10
+
+
+# def onehot(state):
+#     grid = torch.zeros([GRID * GRID])
+#     grid[state[0] * GRID + state[1]] = 1
+#     return grid
+
+
+# # concaternate /kənˈkæt.ə.neɪts/   moc noi ghep
+
+
+# def encode_state(state, goal):
+#     s_vec = onehot(state)  # shape: [100]
+#     g_vec = onehot(goal)  # shape: [100]
+#     return torch.cat([s_vec, g_vec], dim=0)  # shape: [200]
+
+
+# print(encode_state([2, 2], [5, 5]).shape)
