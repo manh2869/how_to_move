@@ -127,9 +127,9 @@ def replay_buffer(net, optimizer):
         print(loss)
 
 
-replay_buffer(online, optimizer)
+# replay_buffer(online, optimizer)
 
-torch.save(online.state_dict(), "/home/w/code/AI_move/AI/model.pth")
+# torch.save(online.state_dict(), "/home/w/code/AI_move/AI/model.pth")
 
 # params = torch.load("/home/w/code/AI_move/AI/model.pth", weights_only=False)
 
