@@ -2,8 +2,6 @@ import pygame
 import neuron
 import torch
 
-pygame.init()
-
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 params = torch.load(
@@ -25,8 +23,13 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 clock = pygame.time.Clock()
 running = True
 
-m = torch.argmax(model.forward(neuron.onehot([0, 0]))).item()
+x = neuron.onehot([0, 0])
+y = neuron.onehot([7, 6])
+z = torch.cat((x, y))
+s = torch.tensor(z, device=device)
 
+m = torch.argmax(model.forward(s)).item()
+print(m)
 
 def step(state, a):
     i = min(GRID - 1, max(0, state[0] + ACTION[a][0]))
@@ -39,6 +42,7 @@ state = [0, 0]
 model.eval()
 
 # print(net)
+pygame.init()
 
 while running:
     for event in pygame.event.get():
