@@ -22,9 +22,9 @@ class mynet(torch.nn.Module):
     def __init__(self):
         super().__init__()
         self.net = torch.nn.Sequential(
-            torch.nn.Linear(GRID * GRID * 2, 128),
+            torch.nn.Linear(GRID * GRID * 2, 64),
             torch.nn.ReLU(),
-            torch.nn.Linear(128, 128),
+            torch.nn.Linear(64, 128),
             torch.nn.ReLU(),
             torch.nn.Linear(128, 64),
             torch.nn.ReLU(),
@@ -52,9 +52,10 @@ def step(state, a, goal):
 
     if [i, j] == goal:
         return [i, j], 10, True
-    # Mở comment dưới nếu muốn phạt khi đâm vào tường:
+
     # if [i, j] in WALL:
     #     return state.copy(), -5, False
+
     return [i, j], -1, False
 
 
@@ -102,16 +103,16 @@ def train_step(online, target, optimizer, mb):
 
 
 def replay_buffer(net, optimizer):
-    memory = deque(maxlen=20000)
+    memory = deque(maxlen=10000)
     target = clone(net)
-    batch_size = 64
+    batch_size = 32
 
     for s in range(500):
         goal = [random.randint(0, GRID - 1), random.randint(0, GRID - 1)]
         while goal in WALL or goal == START:
             goal = [random.randint(0, GRID - 1), random.randint(0, GRID - 1)]
 
-        epsilon = max(0.05, 1 - s / 2000)
+        epsilon = max(0.05, 1 - s / 200)
         state = START.copy()
         loss = None
 
@@ -128,7 +129,7 @@ def replay_buffer(net, optimizer):
                 break
             state = next_state
 
-        if s % 20 == 0:
+        if s % 10 == 0:
             target.load_state_dict(net.state_dict())
 
         if loss is not None:

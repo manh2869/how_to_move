@@ -2,14 +2,13 @@ import pygame
 import neuron
 import torch
 
-
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 params = torch.load(
     "/home/w/code/AI_move/AI/model.pth", map_location=device, weights_only=True
 )
 model = neuron.mynet().to(device)
 model.load_state_dict(params)
-
+model.eval()
 
 CELL = 50
 GRID = neuron.GRID
@@ -20,15 +19,6 @@ WIDTH = CELL * GRID
 HEIGHT = CELL * GRID
 
 
-x = neuron.onehot([0, 0])
-y = neuron.onehot([7, 6])
-z = torch.cat((x, y))
-s = torch.tensor(z, device=device)
-
-m = torch.argmax(model.forward(s)).item()
-# print(m)
-
-
 def step(state, a):
     i = min(GRID - 1, max(0, state[0] + ACTION[a][0]))
     j = min(GRID - 1, max(0, state[1] + ACTION[a][1]))
@@ -37,13 +27,11 @@ def step(state, a):
 
 GOAL = [9, 9]
 state = [0, 0]
-model.eval()
 
-
+pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 clock = pygame.time.Clock()
 running = True
-pygame.init()
 
 while running:
     for event in pygame.event.get():
@@ -64,15 +52,17 @@ while running:
     pygame.display.flip()
 
     if state == GOAL:
+        pygame.time.delay(300)
         state = [0, 0]
         continue
 
-    s = torch.cat((neuron.onehot(state), neuron.onehot(GOAL))).to(device)
-    m = torch.argmax(model(s)).item()
+    with torch.no_grad():
+        s = torch.cat((neuron.onehot(state), neuron.onehot(GOAL))).to(device)
+        m = torch.argmax(model(s)).item()
 
     state = list(step(state, m))
     print(state, m)
 
-    clock.tick(60)
+    clock.tick(8)
 
 pygame.quit()
