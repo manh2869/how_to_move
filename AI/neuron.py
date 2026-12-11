@@ -73,7 +73,7 @@ def step(state, a, goal):
     #     or [i, j] == WALL[4]
     # ):
     #     return [i, j], -10, True
-
+# 
     return [i, j], -1, False
 
 

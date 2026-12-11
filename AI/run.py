@@ -19,9 +19,6 @@ ACTION = neuron.ACTION
 WIDTH = CELL * GRID
 HEIGHT = CELL * GRID
 
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
-clock = pygame.time.Clock()
-running = True
 
 x = neuron.onehot([0, 0])
 y = neuron.onehot([7, 6])
@@ -29,7 +26,8 @@ z = torch.cat((x, y))
 s = torch.tensor(z, device=device)
 
 m = torch.argmax(model.forward(s)).item()
-print(m)
+# print(m)
+
 
 def step(state, a):
     i = min(GRID - 1, max(0, state[0] + ACTION[a][0]))
@@ -37,11 +35,14 @@ def step(state, a):
     return i, j
 
 
-GOAL = [GRID - 1, GRID - 1]
+GOAL = [7, 6]
 state = [0, 0]
 model.eval()
 
-# print(net)
+
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+clock = pygame.time.Clock()
+running = True
 pygame.init()
 
 while running:
@@ -65,7 +66,15 @@ while running:
     if state == GOAL:
         state = [0, 0]
 
-    m = model.forward(neuron.onehot(state)).argmax().item()
+    m = model.forward(
+        neuron.onehot(
+            torch.tensor(
+                torch.cat((neuron.onehot(state), neuron.onehot(GOAL))), device=device
+            )
+            .argmax()
+            .item()
+        )
+    )
     state = list(step(state, m))
     print(state, m)
 
