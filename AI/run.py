@@ -35,7 +35,7 @@ def step(state, a):
     return i, j
 
 
-GOAL = [7, 6]
+GOAL = [9, 9]
 state = [0, 0]
 model.eval()
 
@@ -65,16 +65,11 @@ while running:
 
     if state == GOAL:
         state = [0, 0]
+        continue
 
-    m = model.forward(
-        neuron.onehot(
-            torch.tensor(
-                torch.cat((neuron.onehot(state), neuron.onehot(GOAL))), device=device
-            )
-            .argmax()
-            .item()
-        )
-    )
+    s = torch.cat((neuron.onehot(state), neuron.onehot(GOAL))).to(device)
+    m = torch.argmax(model(s)).item()
+
     state = list(step(state, m))
     print(state, m)
 
