@@ -3,7 +3,7 @@ import copy
 import random
 import torch
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+# device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 GRID = 10
 ACTION = [
@@ -36,13 +36,13 @@ class mynet(torch.nn.Module):
 
 
 def onehot(state):
-    grid = torch.zeros([GRID * GRID], device=device)
+    grid = torch.zeros([GRID * GRID])
     grid[state[0] * GRID + state[1]] = 1
     return grid
 
 
 def onehot_batch(states):
-    s = torch.tensor(states, device=device)
+    s = torch.tensor(states)
     return torch.nn.functional.one_hot(s[:, 0] * GRID + s[:, 1], GRID * GRID).float()
 
 
@@ -53,8 +53,8 @@ def step(state, a, goal):
     if [i, j] == goal:
         return [i, j], 10, True
 
-    # if [i, j] in WALL:
-    #     return state.copy(), -5, False
+    if [i, j] in WALL:
+        return state.copy(), -5, False
 
     return [i, j], -1, False
 
@@ -83,9 +83,9 @@ def train_step(online, target, optimizer, mb):
     goal = onehot_batch(goal)
     next_states = onehot_batch(next_states)
 
-    actions = torch.tensor(actions, dtype=torch.long, device=device)
-    rewards = torch.tensor(rewards, dtype=torch.float32, device=device)
-    dones = torch.tensor(dones, dtype=torch.float32, device=device)
+    actions = torch.tensor(actions, dtype=torch.long)
+    rewards = torch.tensor(rewards, dtype=torch.float32)
+    dones = torch.tensor(dones, dtype=torch.float32)
 
     q_values = online(torch.cat((states, goal), dim=1))
     q_values = q_values.gather(1, actions.unsqueeze(1)).squeeze(1)
@@ -108,12 +108,10 @@ def replay_buffer(net, optimizer):
     batch_size = 32
 
     for s in range(500):
-        goal = [random.randint(0, GRID - 1), random.randint(0, GRID - 1)]
-        while goal in WALL or goal == START:
-            goal = [random.randint(0, GRID - 1), random.randint(0, GRID - 1)]
-
+        goal = GOAL
+        state = START
         epsilon = max(0.05, 1 - s / 200)
-        state = START.copy()
+        reward = 0
         loss = None
 
         for _ in range(100):
@@ -124,7 +122,7 @@ def replay_buffer(net, optimizer):
             if len(memory) >= batch_size:
                 mb = random.sample(memory, batch_size)
                 loss = train_step(net, target, optimizer, mb)
-
+            reward += r
             if end:
                 break
             state = next_state
@@ -133,11 +131,11 @@ def replay_buffer(net, optimizer):
             target.load_state_dict(net.state_dict())
 
         if loss is not None:
-            print(loss)
+            print(loss, reward)
 
 
 if __name__ == "__main__":
-    online = mynet().to(device)
+    online = mynet()
     optimizer = torch.optim.Adam(online.parameters(), lr=0.001)
     replay_buffer(online, optimizer)
     torch.save(online.state_dict(), "/home/w/code/AI_move/AI/model.pth")

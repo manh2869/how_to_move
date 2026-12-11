@@ -2,11 +2,9 @@ import pygame
 import neuron
 import torch
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-params = torch.load(
-    "/home/w/code/AI_move/AI/model.pth", map_location=device, weights_only=True
-)
-model = neuron.mynet().to(device)
+# device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+params = torch.load("/home/w/code/AI_move/AI/model.pth", weights_only=True)
+model = neuron.mynet()
 model.load_state_dict(params)
 model.eval()
 
@@ -57,7 +55,7 @@ while running:
         continue
 
     with torch.no_grad():
-        s = torch.cat((neuron.onehot(state), neuron.onehot(GOAL))).to(device)
+        s = torch.cat((neuron.onehot(state), neuron.onehot(GOAL)))
         m = torch.argmax(model(s)).item()
 
     state = list(step(state, m))
