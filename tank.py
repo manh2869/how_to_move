@@ -6,13 +6,14 @@ import player
 import enemy
 
 
-# import auto
+
 
 
 pygame.init()
 
-W = 800
-H = 800
+W = 500
+H = 500
+CELL_SIZE = 50
 RED = (255, 0, 0)
 GREEN = (0, 255, 0)
 BLUE = (0, 0, 255)
@@ -28,7 +29,7 @@ def run():
     clock = pygame.time.Clock()
     space = pymunk.Space()
     space.damping = 1
-     
+
     player_body, player_shape, barrel_shape_m = player.create_player(space)
 
     # maze = physic.create_maze(space)
@@ -55,7 +56,7 @@ def run():
         player.draw_player(screen, player_body, player_shape, barrel_shape_m, BLUE)
         enemy.draw_enemy(screen, enemy_body, enemy_shape, barrel_shape_e, RED)
         DRAW.draw_bound(screen, W, H)
-        DRAW.draw_grid(screen, W, H, 50)
+        DRAW.draw_grid(screen, W, H, CELL_SIZE)
         # DRAW.draw_maze(screen, maze)
         space.step(dt)
         pygame.display.flip()

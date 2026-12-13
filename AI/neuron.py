@@ -105,7 +105,6 @@ def train(net, optimizer, episodes=10000):
     total_steps = 0
 
     for ep in range(episodes):
-        # random cả start lẫn goal
         state, goal = random_cell(), random_cell()
         while goal == state:
             goal = random_cell()
@@ -121,7 +120,7 @@ def train(net, optimizer, episodes=10000):
                 train_step(net, target, optimizer, random.sample(memory, batch_size))
 
             total_steps += 1
-            if total_steps % 200 == 0:  # sync theo step, không theo episode
+            if total_steps % 10 == 0:
                 target.load_state_dict(net.state_dict())
 
             if end:

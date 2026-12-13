@@ -1,12 +1,12 @@
 import pygame
-import physic
+
 
 
 def draw_bound(screen, W, H):
-    pygame.draw.line(screen, (200, 200, 200), (0, H), (W, H), 20)
-    pygame.draw.line(screen, (200, 200, 200), (0, 0), (0, H), 20)
-    pygame.draw.line(screen, (200, 200, 200), (W, 0), (W, H), 20)
-    pygame.draw.line(screen, (200, 200, 200), (0, 0), (W, 0), 20)
+    pygame.draw.line(screen, (200, 200, 200), (0, H), (W, H), 10)
+    pygame.draw.line(screen, (200, 200, 200), (0, 0), (0, H), 10)
+    pygame.draw.line(screen, (200, 200, 200), (W, 0), (W, H), 10)
+    pygame.draw.line(screen, (200, 200, 200), (0, 0), (W, 0), 10)
 
 
 def draw_box(screen, body, shape, color):

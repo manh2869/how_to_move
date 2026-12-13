@@ -3,7 +3,7 @@ import time
 import pygame
 
 
-def create_ball(space, position, mass=1, radius=25):
+def create_ball(space, position, mass=1, radius=10):
     moment = pymunk.moment_for_circle(mass, 0, radius)
 
     body = pymunk.Body(mass, moment)
@@ -18,7 +18,7 @@ def create_ball(space, position, mass=1, radius=25):
     return [body, shape]
 
 
-def Create_box(space, position, mass=1, width=80, height=80):
+def Create_box(space, position, mass=1, width=40, height=40):
     moment = pymunk.moment_for_box(mass, (width, height))
 
     body = pymunk.Body(mass, moment)
