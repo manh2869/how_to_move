@@ -6,9 +6,6 @@ import player
 import enemy
 
 
-
-
-
 pygame.init()
 
 W = 500
@@ -28,7 +25,7 @@ def run():
 
     clock = pygame.time.Clock()
     space = pymunk.Space()
-    space.damping = 1
+    space.damping = 0.8
 
     player_body, player_shape, barrel_shape_m = player.create_player(space)
 

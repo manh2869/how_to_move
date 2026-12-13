@@ -44,7 +44,7 @@ def create_wall(space, x, y, x1, y1, radius=10):
     return shape
 
 
-def create_barrel(space, r_main_body, rec_radius, barrel_len=40, barrel_w=10):
+def create_barrel(space, r_main_body, rec_radius, barrel_len=25, barrel_w=6):
     barrel_shape = pymunk.Poly(
         r_main_body,
         [
@@ -71,7 +71,7 @@ def shoot(space, screen, r_main_body, enemy_shape, bullet, rec_radius, running):
             running = False
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_SPACE:
-                tip = r_main_body.local_to_world((rec_radius + 40 + 6, 0))
+                tip = r_main_body.local_to_world((rec_radius + 25 + 6, 0))
                 bullet_body, bullet_shape = create_ball(
                     space, position=tip, mass=1, radius=5
                 )
