@@ -13,7 +13,9 @@ class mynet(torch.nn.Module):
         self.net = torch.nn.Sequential(
             torch.nn.Linear(GRID * GRID * 2, 128),
             torch.nn.ReLU(),
-            torch.nn.Linear(128, 128),
+            torch.nn.Linear(128, 256),
+            torch.nn.ReLU(),
+            torch.nn.Linear(256, 128),
             torch.nn.ReLU(),
             torch.nn.Linear(128, 4),
         )
@@ -58,7 +60,11 @@ def train_step(online, target, optimizer, mb):
     rewards = torch.tensor(rewards, dtype=torch.float32)
     dones = torch.tensor(dones, dtype=torch.float32)
 
-    q = online(torch.cat((states, goals), dim=1)).gather(1, actions.unsqueeze(1)).squeeze(1)
+    q = (
+        online(torch.cat((states, goals), dim=1))
+        .gather(1, actions.unsqueeze(1))
+        .squeeze(1)
+    )
 
     with torch.no_grad():
         next_q = target(torch.cat((next_states, goals), dim=1)).max(dim=1)[0]
@@ -92,7 +98,7 @@ def evaluate(net, n=100):
     return ok / n
 
 
-def train(net, optimizer, episodes=5000):
+def train(net, optimizer, episodes=10000):
     memory = deque(maxlen=50000)
     target = copy.deepcopy(net)
     batch_size = 64
@@ -106,7 +112,7 @@ def train(net, optimizer, episodes=5000):
 
         epsilon = max(0.05, 1 - ep / (episodes * 0.5))
 
-        for _ in range(50):
+        for _ in range(100):
             a = policy(state, goal, net, epsilon)
             next_state, r, end = step(state, a, goal)
             memory.append((state, goal, a, r, next_state, end))
@@ -130,4 +136,4 @@ if __name__ == "__main__":
     net = mynet()
     optimizer = torch.optim.Adam(net.parameters(), lr=1e-3)
     train(net, optimizer)
-    torch.save(net.state_dict(), "model.pth") 
+    torch.save(net.state_dict(), "model.pth")
