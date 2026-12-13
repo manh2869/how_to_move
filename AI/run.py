@@ -2,29 +2,28 @@ import pygame
 import neuron
 import torch
 
-# device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-params = torch.load("/home/w/code/AI_move/AI/model.pth", weights_only=True)
+params = torch.load("model.pth", weights_only=True)
 model = neuron.mynet()
 model.load_state_dict(params)
 model.eval()
 
 CELL = 50
 GRID = neuron.GRID
-WALL = neuron.WALL
 ACTION = neuron.ACTION
-
 WIDTH = CELL * GRID
 HEIGHT = CELL * GRID
+MAX_STEPS = 60
 
 
 def step(state, a):
     i = min(GRID - 1, max(0, state[0] + ACTION[a][0]))
     j = min(GRID - 1, max(0, state[1] + ACTION[a][1]))
-    return i, j
+    return [i, j]
 
 
 GOAL = [9, 9]
 state = [0, 0]
+steps = 0
 
 pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -35,6 +34,13 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        elif event.type == pygame.MOUSEBUTTONDOWN:
+            x, y = event.pos
+            if event.button == 1:  # chuột trái: đặt goal
+                GOAL = [y // CELL, x // CELL]
+            elif event.button == 3:  # chuột phải: đặt vị trí agent
+                state = [y // CELL, x // CELL]
+            steps = 0
 
     screen.fill((30, 30, 30))
     for l in range(GRID + 1):
@@ -50,16 +56,18 @@ while running:
     pygame.display.flip()
 
     if state == GOAL:
-        pygame.time.delay(300)
-        state = [0, 0]
+        continue  # tới goal rồi thì đứng yên chờ click goal mới
+
+    if steps >= MAX_STEPS:
+        print("kẹt, không tới được goal")
         continue
 
     with torch.no_grad():
         s = torch.cat((neuron.onehot(state), neuron.onehot(GOAL)))
         m = torch.argmax(model(s)).item()
 
-    state = list(step(state, m))
-    print(state, m)
+    state = step(state, m)
+    steps += 1
 
     clock.tick(8)
 

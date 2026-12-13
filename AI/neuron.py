@@ -3,32 +3,19 @@ import copy
 import random
 import torch
 
-# device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
 GRID = 10
-ACTION = [
-    [1, 0],
-    [0, 1],
-    [-1, 0],
-    [0, -1],
-]
-
-START = [0, 0]
-GOAL = [9, 9]
-WALL = [[5, 3], [5, 4], [5, 5], [5, 6], [5, 7]]
+ACTION = [[1, 0], [0, 1], [-1, 0], [0, -1]]
 
 
 class mynet(torch.nn.Module):
     def __init__(self):
         super().__init__()
         self.net = torch.nn.Sequential(
-            torch.nn.Linear(GRID * GRID * 2, 64),
+            torch.nn.Linear(GRID * GRID * 2, 128),
             torch.nn.ReLU(),
-            torch.nn.Linear(64, 128),
+            torch.nn.Linear(128, 128),
             torch.nn.ReLU(),
-            torch.nn.Linear(128, 64),
-            torch.nn.ReLU(),
-            torch.nn.Linear(64, 4),
+            torch.nn.Linear(128, 4),
         )
 
     def forward(self, x):
@@ -36,7 +23,7 @@ class mynet(torch.nn.Module):
 
 
 def onehot(state):
-    grid = torch.zeros([GRID * GRID])
+    grid = torch.zeros(GRID * GRID)
     grid[state[0] * GRID + state[1]] = 1
     return grid
 
@@ -49,13 +36,8 @@ def onehot_batch(states):
 def step(state, a, goal):
     i = min(GRID - 1, max(0, state[0] + ACTION[a][0]))
     j = min(GRID - 1, max(0, state[1] + ACTION[a][1]))
-
     if [i, j] == goal:
         return [i, j], 10, True
-
-    if [i, j] in WALL:
-        return state.copy(), -5, False
-
     return [i, j], -1, False
 
 
@@ -63,79 +45,89 @@ def policy(state, goal, net, epsilon):
     if random.random() < epsilon:
         return random.randint(0, 3)
     with torch.no_grad():
-        return (
-            net(torch.cat((onehot(state), onehot(goal))).unsqueeze(0))
-            .argmax(dim=1)
-            .item()
-        )
-
-
-def clone(net):
-    target = copy.deepcopy(net)
-    target.eval()
-    return target
+        x = torch.cat((onehot(state), onehot(goal))).unsqueeze(0)
+        return net(x).argmax(dim=1).item()
 
 
 def train_step(online, target, optimizer, mb):
-    states, goal, actions, rewards, next_states, dones = zip(*mb)
-
+    states, goals, actions, rewards, next_states, dones = zip(*mb)
     states = onehot_batch(states)
-    goal = onehot_batch(goal)
+    goals = onehot_batch(goals)
     next_states = onehot_batch(next_states)
-
     actions = torch.tensor(actions, dtype=torch.long)
     rewards = torch.tensor(rewards, dtype=torch.float32)
     dones = torch.tensor(dones, dtype=torch.float32)
 
-    q_values = online(torch.cat((states, goal), dim=1))
-    q_values = q_values.gather(1, actions.unsqueeze(1)).squeeze(1)
+    q = online(torch.cat((states, goals), dim=1)).gather(1, actions.unsqueeze(1)).squeeze(1)
 
     with torch.no_grad():
-        next_q = target(torch.cat((next_states, goal), dim=1)).max(dim=1)[0]
+        next_q = target(torch.cat((next_states, goals), dim=1)).max(dim=1)[0]
         targets = rewards + 0.99 * next_q * (1 - dones)
 
-    loss = torch.nn.functional.mse_loss(q_values, targets)
+    loss = torch.nn.functional.smooth_l1_loss(q, targets)
     optimizer.zero_grad()
     loss.backward()
+    torch.nn.utils.clip_grad_norm_(online.parameters(), 10)
     optimizer.step()
-
     return loss.item()
 
 
-def replay_buffer(net, optimizer):
-    memory = deque(maxlen=10000)
-    target = clone(net)
-    batch_size = 32
+def random_cell():
+    return [random.randint(0, GRID - 1), random.randint(0, GRID - 1)]
 
-    for s in range(500):
-        goal = GOAL
-        state = START
-        epsilon = max(0.05, 1 - s / 200)
-        reward = 0
-        loss = None
 
-        for _ in range(100):
+def evaluate(net, n=100):
+    """Tỉ lệ episode tới được goal khi không explore"""
+    ok = 0
+    for _ in range(n):
+        state, goal = random_cell(), random_cell()
+        if state == goal:
+            continue
+        for _ in range(50):
+            a = policy(state, goal, net, 0.0)
+            state, _, end = step(state, a, goal)
+            if end:
+                ok += 1
+                break
+    return ok / n
+
+
+def train(net, optimizer, episodes=5000):
+    memory = deque(maxlen=50000)
+    target = copy.deepcopy(net)
+    batch_size = 64
+    total_steps = 0
+
+    for ep in range(episodes):
+        # random cả start lẫn goal
+        state, goal = random_cell(), random_cell()
+        while goal == state:
+            goal = random_cell()
+
+        epsilon = max(0.05, 1 - ep / (episodes * 0.5))
+
+        for _ in range(50):
             a = policy(state, goal, net, epsilon)
             next_state, r, end = step(state, a, goal)
             memory.append((state, goal, a, r, next_state, end))
 
             if len(memory) >= batch_size:
-                mb = random.sample(memory, batch_size)
-                loss = train_step(net, target, optimizer, mb)
-            reward += r
+                train_step(net, target, optimizer, random.sample(memory, batch_size))
+
+            total_steps += 1
+            if total_steps % 200 == 0:  # sync theo step, không theo episode
+                target.load_state_dict(net.state_dict())
+
             if end:
                 break
             state = next_state
 
-        if s % 10 == 0:
-            target.load_state_dict(net.state_dict())
-
-        if loss is not None:
-            print(loss, reward)
+        if ep % 200 == 0:
+            print(f"ep {ep}  eps {epsilon:.2f}  success {evaluate(net):.2f}")
 
 
 if __name__ == "__main__":
-    online = mynet()
-    optimizer = torch.optim.Adam(online.parameters(), lr=0.001)
-    replay_buffer(online, optimizer)
-    torch.save(online.state_dict(), "/home/w/code/AI_move/AI/model.pth")
+    net = mynet()
+    optimizer = torch.optim.Adam(net.parameters(), lr=1e-3)
+    train(net, optimizer)
+    torch.save(net.state_dict(), "model.pth") 
