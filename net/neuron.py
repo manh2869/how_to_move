@@ -2,6 +2,9 @@ from collections import deque
 import copy
 import random
 import torch
+import time
+
+time_start = time.time()
 
 GRID = 10
 ACTION = [[1, 0], [0, 1], [-1, 0], [0, -1]]
@@ -136,3 +139,6 @@ if __name__ == "__main__":
     optimizer = torch.optim.Adam(net.parameters(), lr=1e-3)
     train(net, optimizer)
     torch.save(net.state_dict(), "model.pth")
+
+time_end = time.time()
+print(f"total time  {time_end - time_start:.2f} seconds")
