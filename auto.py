@@ -3,7 +3,10 @@ import os
 import torch
 from net import neuron
 
-_MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "net", "model.pth")
+_MODEL_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "net", "model.pth"
+)
+# _MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model.pth")
 
 _model = neuron.mynet()
 _model.load_state_dict(torch.load(_MODEL_PATH, weights_only=True))
@@ -65,7 +68,7 @@ def auto(enemy_body, player_body, speed=180, turn_speed=3.0, cell_size=50):
     dr, dc = neuron.ACTION[action_idx]
     next_row = _clamp_cell(state[0] + dr)
     next_col = _clamp_cell(state[1] + dc)
-    
+
     # Giu tam muc tieu cach mep tuong (radius=10, nua than xe=20) de tranh ket goc
     margin = 35
     world_size = neuron.GRID * cell_size
