@@ -6,7 +6,10 @@ from net import neuron
 # _MODEL_PATH = os.path.join(
 #     os.path.dirname(os.path.abspath(__file__)), "net", "model.pth"
 # )
-_MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model.pth")
+_MODEL_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "/home/w/code/AI_move/model/model_v0.pth",
+)
 
 _model = neuron.mynet()
 _model.load_state_dict(torch.load(_MODEL_PATH, weights_only=True))

@@ -33,7 +33,6 @@ import numpy as np
 class ReplayBuffer:
     def __init__(self, capacity, grid_size):
         self.capacity = capacity
-        # Cấp phát sẵn bộ nhớ cố định, không tạo mới liên tục
         self.states = np.zeros((capacity, 2), dtype=np.int64)
         self.goals = np.zeros((capacity, 2), dtype=np.int64)
         self.actions = np.zeros(capacity, dtype=np.int64)
@@ -130,20 +129,20 @@ def random_cell():
     return [random.randint(0, GRID - 1), random.randint(0, GRID - 1)]
 
 
-# def evaluate(net, n=100):
-#     """Tỉ lệ episode tới được goal khi không explore"""
-#     ok = 0
-#     for _ in range(n):
-#         state, goal = random_cell(), random_cell()
-#         if state == goal:
-#             continue
-#         for _ in range(50):
-#             a = policy(state, goal, net, 0.0)
-#             state, _, end = step(state, a, goal)
-#             if end:
-#                 ok += 1
-#                 break
-#     return ok / n
+def evaluate(net, n=100):
+    """Tỉ lệ episode tới được goal khi không explore"""
+    ok = 0
+    for _ in range(n):
+        state, goal = random_cell(), random_cell()
+        if state == goal:
+            continue
+        for _ in range(50):
+            a = policy(state, goal, net, 0.0)
+            state, _, end = step(state, a, goal)
+            if end:
+                ok += 1
+                break
+    return ok / n
 
 
 def train(net, optimizer, episodes=10000):
@@ -165,7 +164,7 @@ def train(net, optimizer, episodes=10000):
             memory.push(state, goal, a, r, next_state, end)
 
             if memory.size >= batch_size:
-                train_step(net, target, optimizer, memory.sample(batch_size))
+                print(train_step(net, target, optimizer, memory.sample(batch_size)))
 
             total_steps += 1
             if total_steps % 500 == 0:
@@ -175,15 +174,15 @@ def train(net, optimizer, episodes=10000):
                 break
             state = next_state
 
-        # if ep % 200 == 0:
-        #     print(f"ep {ep}  eps {epsilon:.2f}  success {evaluate(net):.2f}")
+        if ep % 500 == 0:
+            print(f"ep {ep}  eps {epsilon:.2f}  success {evaluate(net):.2f}")
 
 
 if __name__ == "__main__":
     net = mynet()
     optimizer = torch.optim.Adam(net.parameters(), lr=1e-3)
     train(net, optimizer)
-    torch.save(net.state_dict(), "model.pth")
+    torch.save(net.state_dict(), "/home/w/code/AI_move/model/model_v3.pth")
 
 time_end = time.time()
 print(f"total time  {time_end - time_start:.2f} seconds")
