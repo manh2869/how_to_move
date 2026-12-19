@@ -2,7 +2,7 @@ import pygame
 import neuron
 import torch
 
-params = torch.load("model.pth", weights_only=True)
+params = torch.load("model/model_v0.pth", weights_only=True)
 model = neuron.mynet()
 model.load_state_dict(params)
 model.eval()
