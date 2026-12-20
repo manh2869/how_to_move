@@ -77,23 +77,35 @@ def shoot(space, screen, r_main_body, enemy_shape, bullet, rec_radius, running):
                 )
                 bullet_body.velocity = pymunk.Vec2d(1200, 0).rotated(r_main_body.angle)
                 bullet.append((bullet_body, bullet_shape, time.time()))
-    for b in bullet:
-        pygame.draw.circle(screen, (0, 255, 0), (b[0].position), 5)
-        # if time.time() - b[2] >= 7:
-        #     space.remove(b[0], b[1])
-        #     bullet.remove(b)
-
-        space.on_collision(1, 2, begin=bullet_hit_enemy(b, space, bullet))
+    for b in bullet[:]:
+        pygame.draw.circle(screen, (0, 255, 0), b[0].position, 5)
+        if time.time() - b[2] >= 7:
+            space.remove(b[0], b[1])
+            bullet.remove(b)
 
     return running
 
 
-def bullet_hit_enemy(b, space, bullet):
-    space.remove(b[0], b[1])
-    bullet.remove(b)
+def bullet_hit_enemy(arbiter, space, bullets):
+    bullet_shape = next(
+        (shape for shape in arbiter.shapes if shape.collision_type == 2), None
+    )
+    bullet_item = next((item for item in bullets if item[1] is bullet_shape), None)
+    if bullet_item is None:
+        return False
+
+    space.add_post_step_callback(
+        _remove_bullet_after_step, id(bullet_shape), bullet_item, bullets
+    )
 
     print("hit")
-    return True
+    return False
+
+
+def _remove_bullet_after_step(space, _key, bullet_item, bullets):
+    if bullet_item in bullets:
+        space.remove(bullet_item[0], bullet_item[1])
+        bullets.remove(bullet_item)
 
 
 # def create_maze(space):

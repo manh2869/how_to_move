@@ -40,6 +40,7 @@ def run():
     speed = 200
 
     bullet = []
+    space.on_collision(1, 2, begin=physic.bullet_hit_enemy, data=bullet)
 
     while running:
         dt = clock.tick(120) / 1000.0
