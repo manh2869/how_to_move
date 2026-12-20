@@ -1,7 +1,11 @@
 import math
 import os
+import time
+from pathlib import Path
+
 import torch
-from net import neuron
+from net import aim_model, neuron
+import physic
 
 # _MODEL_PATH = os.path.join(
 #     os.path.dirname(os.path.abspath(__file__)), "net", "model.pth"
@@ -14,6 +18,9 @@ _MODEL_PATH = os.path.join(
 _model = neuron.mynet()
 _model.load_state_dict(torch.load(_MODEL_PATH, weights_only=True))
 _model.eval()
+
+_AIM_MODEL_PATH = Path(__file__).resolve().parent / "model" / "aim_v1.pth"
+_aim_model = None
 
 
 def _clamp_cell(value):
@@ -79,3 +86,46 @@ def auto(enemy_body, player_body, speed=180, turn_speed=3.0, cell_size=50):
     target_y = max(margin, min(world_size - margin, (next_row + 0.5) * cell_size))
 
     _steer_toward(enemy_body, target_x, target_y, speed, turn_speed, move=True)
+
+
+def aim(enemy_body, turret, player_body, dt, space, bullets, turn_speed=2.5):
+    global _aim_model
+    if _aim_model is None:
+        if not _AIM_MODEL_PATH.is_file():
+            raise FileNotFoundError(
+                f"Aiming model not found at {_AIM_MODEL_PATH}. "
+                "Train it first with: python -m net.train_aim"
+            )
+        _aim_model = aim_model.AimNet()
+        _aim_model.load_state_dict(
+            torch.load(_AIM_MODEL_PATH, map_location="cpu", weights_only=True)
+        )
+        _aim_model.eval()
+
+    turret.cooldown = max(0.0, turret.cooldown - dt)
+    state = aim_model.encode_state(
+        enemy_body, player_body, turret.angle, turret.cooldown
+    ).unsqueeze(0)
+    with torch.no_grad():
+        action = _aim_model(state).argmax(dim=1).item()
+
+    if action == aim_model.AIM_LEFT:
+        turret.angle += turn_speed * dt
+    elif action == aim_model.AIM_RIGHT:
+        turret.angle -= turn_speed * dt
+    elif action == aim_model.AIM_FIRE and turret.cooldown <= 0:
+        dx = math.cos(turret.angle)
+        dy = math.sin(turret.angle)
+        muzzle = (
+            enemy_body.position.x + dx * 45,
+            enemy_body.position.y + dy * 45,
+        )
+        bullet_body, bullet_shape = physic.create_ball(
+            space, muzzle, mass=1, radius=5, collision_type=4
+        )
+        bullet_body.velocity = (
+            dx * 1200 + enemy_body.velocity.x,
+            dy * 1200 + enemy_body.velocity.y,
+        )
+        bullets.append((bullet_body, bullet_shape, time.time()))
+        turret.cooldown = aim_model.SHOT_COOLDOWN

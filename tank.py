@@ -12,6 +12,7 @@ pygame.init()
 W = 500
 H = 500
 CELL_SIZE = 50
+AI_AIM_INTERVAL = 1 / 30
 RED = (255, 0, 0)
 GREEN = (0, 255, 0)
 BLUE = (0, 0, 255)
@@ -32,7 +33,7 @@ def run():
 
     # maze = physic.create_maze(space)
 
-    enemy_body, enemy_shape, barrel_shape_e = enemy.create_enemy(space)
+    enemy_body, enemy_shape, turret = enemy.create_enemy(space)
 
     physic.create_ground(space, W, H)
 
@@ -40,7 +41,10 @@ def run():
     speed = 200
 
     bullet = []
+    enemy_bullets = []
+    aim_elapsed = 0.0
     space.on_collision(1, 2, begin=physic.bullet_hit_enemy, data=bullet)
+    space.on_collision(3, 4, begin=physic.bullet_hit_player, data=enemy_bullets)
 
     while running:
         dt = clock.tick(120) / 1000.0
@@ -50,10 +54,22 @@ def run():
         )
 
         player.player_move(player_body, speed)
-        # auto.auto(enemy_body, player_body)
+        auto.auto(enemy_body, player_body)
+        aim_elapsed += dt
+        if aim_elapsed >= AI_AIM_INTERVAL:
+            auto.aim(
+                enemy_body,
+                turret,
+                player_body,
+                aim_elapsed,
+                space,
+                enemy_bullets,
+            )
+            aim_elapsed = 0.0
+        physic.draw_bullets(space, screen, enemy_bullets, (255, 80, 80))
 
         player.draw_player(screen, player_body, player_shape, barrel_shape_m, BLUE)
-        enemy.draw_enemy(screen, enemy_body, enemy_shape, barrel_shape_e, RED)
+        enemy.draw_enemy(screen, enemy_body, enemy_shape, turret, RED)
         DRAW.draw_bound(screen, W, H)
         DRAW.draw_grid(screen, W, H, CELL_SIZE)
         # DRAW.draw_maze(screen, maze)

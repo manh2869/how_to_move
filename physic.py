@@ -3,7 +3,7 @@ import time
 import pygame
 
 
-def create_ball(space, position, mass=1, radius=10):
+def create_ball(space, position, mass=1, radius=10, collision_type=2):
     moment = pymunk.moment_for_circle(mass, 0, radius)
 
     body = pymunk.Body(mass, moment)
@@ -12,7 +12,7 @@ def create_ball(space, position, mass=1, radius=10):
     shape = pymunk.Circle(body, radius)
     shape.elasticity = 0.75
     shape.friction = 1
-    shape.collision_type = 2
+    shape.collision_type = collision_type
     space.add(body, shape)
 
     return [body, shape]
@@ -77,18 +77,33 @@ def shoot(space, screen, r_main_body, enemy_shape, bullet, rec_radius, running):
                 )
                 bullet_body.velocity = pymunk.Vec2d(1200, 0).rotated(r_main_body.angle)
                 bullet.append((bullet_body, bullet_shape, time.time()))
-    for b in bullet[:]:
-        pygame.draw.circle(screen, (0, 255, 0), b[0].position, 5)
-        if time.time() - b[2] >= 7:
-            space.remove(b[0], b[1])
-            bullet.remove(b)
 
+    draw_bullets(space, screen, bullet, (0, 255, 0))
     return running
 
 
+def draw_bullets(space, screen, bullets, color):
+    now = time.time()
+    for bullet in bullets[:]:
+        if now - bullet[2] >= 7:
+            space.remove(bullet[0], bullet[1])
+            bullets.remove(bullet)
+        else:
+            pygame.draw.circle(screen, color, bullet[0].position, 5)
+
+
 def bullet_hit_enemy(arbiter, space, bullets):
+    return _remove_bullet_on_collision(arbiter, space, bullets, 2, "hit")
+
+
+def bullet_hit_player(arbiter, space, bullets):
+    return _remove_bullet_on_collision(arbiter, space, bullets, 4, "player hit")
+
+
+def _remove_bullet_on_collision(arbiter, space, bullets, bullet_type, message):
     bullet_shape = next(
-        (shape for shape in arbiter.shapes if shape.collision_type == 2), None
+        (shape for shape in arbiter.shapes if shape.collision_type == bullet_type),
+        None,
     )
     bullet_item = next((item for item in bullets if item[1] is bullet_shape), None)
     if bullet_item is None:
@@ -98,7 +113,7 @@ def bullet_hit_enemy(arbiter, space, bullets):
         _remove_bullet_after_step, id(bullet_shape), bullet_item, bullets
     )
 
-    print("hit")
+    print(message)
     return False
 
 
