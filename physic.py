@@ -79,16 +79,19 @@ def shoot(space, screen, r_main_body, enemy_shape, bullet, rec_radius, running):
                 bullet.append((bullet_body, bullet_shape, time.time()))
     for b in bullet:
         pygame.draw.circle(screen, (0, 255, 0), (b[0].position), 5)
-        if time.time() - b[2] >= 7:
-            space.remove(b[0], b[1])
-            bullet.remove(b)
+        # if time.time() - b[2] >= 7:
+        #     space.remove(b[0], b[1])
+        #     bullet.remove(b)
 
-    space.on_collision(1, 2, begin=bullet_hit_enemy)
+        space.on_collision(1, 2, begin=bullet_hit_enemy(b, space, bullet))
 
     return running
 
 
-def bullet_hit_enemy(arbiter, space, data):
+def bullet_hit_enemy(b, space, bullet):
+    space.remove(b[0], b[1])
+    bullet.remove(b)
+
     print("hit")
     return True
 
