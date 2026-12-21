@@ -1,7 +1,7 @@
 import math
 import os
 import torch
-from net import neuron
+from net import neuron_move
 
 # _MODEL_PATH = os.path.join(
 #     os.path.dirname(os.path.abspath(__file__)), "net", "model.pth"
@@ -11,13 +11,13 @@ _MODEL_PATH = os.path.join(
     "/home/w/code/AI_move/model/model_v0.pth",
 )
 
-_model = neuron.mynet()
+_model = neuron_move.mynet()
 _model.load_state_dict(torch.load(_MODEL_PATH, weights_only=True))
 _model.eval()
 
 
 def _clamp_cell(value):
-    return max(0, min(neuron.GRID - 1, value))
+    return max(0, min(neuron_move.GRID - 1, value))
 
 
 def _pos_to_cell(pos, cell_size):
@@ -65,16 +65,16 @@ def auto(enemy_body, player_body, speed=180, turn_speed=3.0, cell_size=50):
         return
 
     with torch.no_grad():
-        x = torch.cat((neuron.onehot(state), neuron.onehot(goal))).unsqueeze(0)
+        x = torch.cat((neuron_move.onehot(state), neuron_move.onehot(goal))).unsqueeze(0)
         action_idx = _model(x).argmax(dim=1).item()
 
-    dr, dc = neuron.ACTION[action_idx]
+    dr, dc = neuron_move.ACTION[action_idx]
     next_row = _clamp_cell(state[0] + dr)
     next_col = _clamp_cell(state[1] + dc)
 
     # Giu tam muc tieu cach mep tuong (radius=10, nua than xe=20) de tranh ket goc
     margin = 35
-    world_size = neuron.GRID * cell_size
+    world_size = neuron_move.GRID * cell_size
     target_x = max(margin, min(world_size - margin, (next_col + 0.5) * cell_size))
     target_y = max(margin, min(world_size - margin, (next_row + 0.5) * cell_size))
 

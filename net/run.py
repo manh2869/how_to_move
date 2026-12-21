@@ -1,15 +1,15 @@
 import pygame
-import neuron
+import neuron_move as neuron_move
 import torch
 
 params = torch.load("model/model_v3.pth", weights_only=True)
-model = neuron.mynet()
+model = neuron_move.mynet()
 model.load_state_dict(params)
 model.eval()
 
 CELL = 50
-GRID = neuron.GRID
-ACTION = neuron.ACTION
+GRID = neuron_move.GRID
+ACTION = neuron_move.ACTION
 WIDTH = CELL * GRID
 HEIGHT = CELL * GRID
 MAX_STEPS = 60
@@ -63,7 +63,7 @@ while running:
         continue
 
     with torch.no_grad():
-        s = torch.cat((neuron.onehot(state), neuron.onehot(GOAL)))
+        s = torch.cat((neuron_move.onehot(state), neuron_move.onehot(GOAL)))
         m = torch.argmax(model(s)).item()
 
     state = step(state, m)
