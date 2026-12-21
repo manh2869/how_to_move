@@ -68,9 +68,11 @@ class ReplayBuffer:
             self.dones[idxs],
         )
 
+
 def onehot_batch(states):
     s = torch.tensor(states)
     return torch.nn.functional.one_hot(s[:, 0] * GRID + s[:, 1], GRID * GRID).float()
+
 
 def step(state, a, goal):
     i = min(GRID - 1, max(0, state[0] + ACTION[a][0]))
