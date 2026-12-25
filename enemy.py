@@ -1,5 +1,6 @@
 import physic
 import DRAW
+import move
 
 ORANGE = (255, 165, 0)
 GRAY = (128, 128, 128)
@@ -19,3 +20,6 @@ def create_enemy(space):
 def draw_enemy(screen, body, shape, barrel_shape, color):
     DRAW.draw_box(screen, body, shape, color)
     DRAW.draw_box(screen, body, barrel_shape, (200, 200, 200))
+
+def enemy_move(body,speed):
+    move.move1(body,speed,1)

@@ -50,6 +50,7 @@ def run():
         )
 
         player.player_move(player_body, speed)
+        enemy.enemy_move(enemy_body, speed)
         # auto.auto(enemy_body, player_body)
 
         player.draw_player(screen, player_body, player_shape, barrel_shape_m, BLUE)
